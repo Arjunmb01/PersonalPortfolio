@@ -6,15 +6,18 @@ async function generateAESKey(password: string): Promise<CryptoKey> {
     hashedPassword.slice(0, 32),
     { name: "AES-CBC" },
     false,
-    ["encrypt", "decrypt"]
+    ["encrypt", "decrypt"],
   );
 }
 
 export const decryptFile = async (
   url: string,
-  password: string
+  password: string,
+  signal?: AbortSignal,
 ): Promise<ArrayBuffer> => {
-  const response = await fetch(url);
+  const response = await fetch(url, { signal });
+  if (!response.ok)
+    throw new Error(`Unable to load 3D asset (${response.status})`);
   const encryptedData = await response.arrayBuffer();
   const iv = new Uint8Array(encryptedData.slice(0, 16));
   const data = encryptedData.slice(16);

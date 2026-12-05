@@ -1,6 +1,9 @@
 import { PropsWithChildren } from "react";
 import "./styles/Landing.css";
 import { config } from "../../config";
+import Image from "next/image";
+import SocialIcons from "./SocialIcons";
+import { imageDimensions } from "@/data/imageDimensions";
 
 const Landing = ({ children }: PropsWithChildren) => {
   const nameParts = config.developer.fullName.split(" ");
@@ -12,28 +15,32 @@ const Landing = ({ children }: PropsWithChildren) => {
       <div className="landing-section" id="landingDiv">
         <div className="landing-container">
           <div className="landing-intro">
-            <h2>Hello! I'm</h2>
+            <h2>Hello! I&apos;m</h2>
             <h1>
-              {firstName.toUpperCase()}
-              {' '}
-              <br />
+              {firstName.toUpperCase()} <br />
               {lastName && <span>{lastName.toUpperCase()}</span>}
             </h1>
           </div>
           <div className="landing-info">
             <h3>A</h3>
-            <h2 className="landing-info-h2">
-              <div className="landing-h2-1">Full-Stack</div>
-              <div className="landing-h2-2">MERN & PERN</div>
-            </h2>
+            <h2 className="landing-info-h2">Full-Stack</h2>
             <h2>
-              <div className="landing-h2-info">Developer</div>
-              <div className="landing-h2-info-1">Engineer</div>
+              Developer <span className="landing-engineer">/ Engineer</span>
             </h2>
+            <p className="landing-stack">MERN &amp; PERN</p>
           </div>
+          <SocialIcons />
           {/* Mobile photo - shows only on mobile when 3D character is hidden */}
           <div className="mobile-photo">
-            <img src="/images/arjun_profile.png" alt={config.developer.fullName} />
+            <Image
+              src="/images/arjun_profile.png"
+              alt={config.developer.fullName}
+              loading="eager"
+              width={imageDimensions["/images/arjun_profile.png"].width}
+              height={imageDimensions["/images/arjun_profile.png"].height}
+              sizes="(max-width: 768px) 90vw, 380px"
+              style={{ width: "100%", height: "auto" }}
+            />
           </div>
         </div>
         {children}

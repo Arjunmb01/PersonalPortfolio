@@ -39,3 +39,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local OneDrive recovery artifacts
+/onedrive-original/
+/portfolio-local/
+/portfolio-recovery.zip
+/package.onedrive-backup.json
+/node_modules.onedrive-backup/
+
+# Local document review artifacts
+/tmp/pdfs/

@@ -8,14 +8,18 @@ const CallToAction = () => {
   return (
     <div className="cta-section">
       <div className="cta-buttons">
-        <Link href="/play" className="cta-btn cta-btn-play" data-cursor="disable">
+        <Link
+          href="/play"
+          className="cta-btn cta-btn-play"
+          data-cursor="disable"
+        >
           Play With Me →
         </Link>
-        
-        <a 
-          href={config.contact.linkedin} 
-          target="_blank" 
-          rel="noopener noreferrer" 
+
+        <a
+          href={config.contact.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
           className="cta-btn cta-btn-hire"
           data-cursor="disable"
         >

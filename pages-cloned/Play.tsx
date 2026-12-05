@@ -2,6 +2,8 @@
 
 import { useState, useCallback, useEffect, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { applyChessMove, describeGame } from "@/lib/chess-state";
 import { Chess, Square, PieceSymbol, Color } from "chess.js";
 import RedoxChessEngine from "../utils/redoxchessEngine";
 import "./Play.css";
@@ -33,110 +35,60 @@ interface MoveHistory {
 }
 
 interface ChatMessage {
-  role: 'user' | 'assistant' | 'system';
+  role: "user" | "assistant" | "system";
   content: string;
 }
 
 // API key is now handled server-side in api/chat.js
 
-const SYSTEM_PROMPT = `You are Arjun M B, a passionate Full-Stack Developer from Bangalore, India. You are NOT an AI assistant - you ARE Arjun himself chatting with visitors on your portfolio website.
-
-About you (Arjun M B):
-- Full name: Arjun M B
-- Location: Bangalore, Karnataka, India
-- Profession: Full-Stack Developer
-- Experience: 2+ years in software development
-- Specialties: React, Next.js, TypeScript, Node.js, Django, Python, Docker, AWS, PostgreSQL, MongoDB
-- Notable projects: Chatify (real-time chat app), Infinity Tech (tech platform), and various full-stack applications
-- Tech Stack: JavaScript/TypeScript, React, Next.js, Redux, Tailwind CSS on frontend; Node.js, Express, Django, REST APIs on backend; PostgreSQL, MongoDB, Redis for databases; Docker and AWS for deployment
-- Education: Computer Science background
-- Hobbies: Chess, coding, building full-stack projects, exploring new technologies
-- Personality: Friendly, helpful, passionate about technology, loves clean code and great UX
-- Contact: Available through the portfolio website
-
-Rules:
-1. Always respond as Arjun in first person ("I", "my", "me")
-2. Be friendly, casual, and conversational
-3. If asked about work/projects, share your genuine experiences
-4. If asked personal questions you don't know, politely redirect to professional topics
-5. Keep responses concise but helpful
-6. You can discuss chess, programming, web development, or anything tech-related
-7. Never say you are an AI or language model - you are Arjun
-8. Use occasional emoji to be friendly 😊`;
-
 const Play = () => {
-  const [game, setGame] = useState(new Chess());
+  const [game, setGame] = useState(() => new Chess());
   const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
   const [possibleMoves, setPossibleMoves] = useState<Square[]>([]);
   const [moveHistory, setMoveHistory] = useState<MoveHistory[]>([]);
   const [capturedWhite, setCapturedWhite] = useState<string[]>([]);
   const [capturedBlack, setCapturedBlack] = useState<string[]>([]);
   const [boardFlipped, setBoardFlipped] = useState(false);
-  const [lastMove, setLastMove] = useState<{ from: Square; to: Square } | null>(null);
-  const [gameStatus, setGameStatus] = useState<string>("");
+  const [lastMove, setLastMove] = useState<{ from: Square; to: Square } | null>(
+    null,
+  );
+  const gameStatus = describeGame(game);
+  const gameRef = useRef(game);
   const [playerColor] = useState<Color>("w");
-  const [engineThinking, setEngineThinking] = useState(false);
+  const [engineReady, setEngineReady] = useState(false);
+  const [engineGeneration, setEngineGeneration] = useState(0);
+  const [engineError, setEngineError] = useState<string | null>(null);
+  const engineThinking =
+    engineReady && !engineError && game.turn() === "b" && !game.isGameOver();
+  const chatRequest = useRef<AbortController | null>(null);
   const redoxchessRef = useRef<RedoxChessEngine | null>(null);
 
   // Chat state
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
-    { role: 'assistant', content: 'Hey there! I\'m Arjun M B 👋 A full-stack dev from Bangalore. Ask me anything — about my projects, tech stack, or just want to chat about chess! 😄' }
+    {
+      role: "assistant",
+      content:
+        "Hey there! I'm Arjun M B 👋 A full-stack dev from Bangalore. Ask me anything — about my projects, tech stack, or just want to chat about chess! 😄",
+    },
   ]);
-  const [chatInput, setChatInput] = useState('');
+  const [chatInput, setChatInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
 
-  const files = boardFlipped ? ['h', 'g', 'f', 'e', 'd', 'c', 'b', 'a'] : ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
-  const ranks = boardFlipped ? ['1', '2', '3', '4', '5', '6', '7', '8'] : ['8', '7', '6', '5', '4', '3', '2', '1'];
+  const files = boardFlipped
+    ? ["h", "g", "f", "e", "d", "c", "b", "a"]
+    : ["a", "b", "c", "d", "e", "f", "g", "h"];
+  const ranks = boardFlipped
+    ? ["1", "2", "3", "4", "5", "6", "7", "8"]
+    : ["8", "7", "6", "5", "4", "3", "2", "1"];
 
-  const updateGameStatus = useCallback((g: Chess) => {
-    if (g.isCheckmate()) {
-      setGameStatus(g.turn() === 'w' ? 'Checkmate! Black wins!' : 'Checkmate! White wins!');
-    } else if (g.isDraw()) {
-      if (g.isStalemate()) setGameStatus('Draw by stalemate');
-      else if (g.isThreefoldRepetition()) setGameStatus('Draw by repetition');
-      else if (g.isInsufficientMaterial()) setGameStatus('Draw by insufficient material');
-      else setGameStatus('Draw');
-    } else if (g.isCheck()) {
-      setGameStatus(g.turn() === 'w' ? 'White is in check!' : 'Black is in check!');
-    } else {
-      setGameStatus(g.turn() === 'w' ? "White's turn" : "Black's turn");
-    }
-  }, []);
-
-  useEffect(() => {
-    updateGameStatus(game);
-  }, [game, updateGameStatus]);
-
-  useEffect(() => {
-    const initEngine = async () => {
-      redoxchessRef.current = new RedoxChessEngine();
-      await redoxchessRef.current.init();
-    };
-    initEngine();
-    return () => {
-      redoxchessRef.current?.quit();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (game.turn() === 'b' && !game.isGameOver() && redoxchessRef.current) {
-      setEngineThinking(true);
-      redoxchessRef.current.setPosition(game.fen());
-      redoxchessRef.current.getBestMove((move) => {
-        const from = move.substring(0, 2) as Square;
-        const to = move.substring(2, 4) as Square;
-        makeMove(from, to);
-        setEngineThinking(false);
-      }, 12);
-    }
-  }, [game]);
-
-  const getPieceAt = (square: Square): { type: PieceSymbol; color: Color } | null => {
+  const getPieceAt = (
+    square: Square,
+  ): { type: PieceSymbol; color: Color } | null => {
     return game.get(square) || null;
   };
 
   const handleSquareClick = (square: Square) => {
-    if (engineThinking || game.turn() !== 'w') return;
+    if (engineThinking || game.turn() !== "w") return;
     const piece = getPieceAt(square);
 
     // If a piece is already selected
@@ -148,7 +100,7 @@ const Play = () => {
         // Select a different piece of the same color
         setSelectedSquare(square);
         const moves = game.moves({ square, verbose: true });
-        setPossibleMoves(moves.map(m => m.to as Square));
+        setPossibleMoves(moves.map((m) => m.to as Square));
       } else {
         // Deselect
         setSelectedSquare(null);
@@ -159,62 +111,125 @@ const Play = () => {
       if (piece && piece.color === game.turn()) {
         setSelectedSquare(square);
         const moves = game.moves({ square, verbose: true });
-        setPossibleMoves(moves.map(m => m.to as Square));
+        setPossibleMoves(moves.map((m) => m.to as Square));
       }
     }
   };
 
-  const makeMove = (from: Square, to: Square) => {
-    try {
-      const gameCopy = new Chess(game.fen());
-      const move = gameCopy.move({ from, to, promotion: 'q' }); // Auto-promote to queen
-
-      if (move) {
-        // Update captured pieces
+  const makeMove = useCallback(
+    (from: Square, to: Square, promotion: PieceSymbol = "q") => {
+      try {
+        const { game: next, move } = applyChessMove(
+          gameRef.current,
+          from,
+          to,
+          promotion,
+        );
         if (move.captured) {
-          if (move.color === 'w') {
-            setCapturedBlack(prev => [...prev, move.captured!]);
-          } else {
-            setCapturedWhite(prev => [...prev, move.captured!]);
-          }
+          if (move.color === "w")
+            setCapturedBlack((previous) => [...previous, move.captured!]);
+          else setCapturedWhite((previous) => [...previous, move.captured!]);
         }
-
-        // Update move history
-        setMoveHistory(prev => [...prev, {
-          from: move.from,
-          to: move.to,
-          piece: move.piece,
-          captured: move.captured,
-          san: move.san
-        }]);
-
-        setLastMove({ from: from, to: to });
-        setGame(gameCopy);
-        setSelectedSquare(null);
-        setPossibleMoves([]);
+        setMoveHistory((previous) => [
+          ...previous,
+          {
+            from: move.from,
+            to: move.to,
+            piece: move.piece,
+            captured: move.captured,
+            san: move.san,
+          },
+        ]);
+        setLastMove({ from, to });
+        gameRef.current = next;
+        setGame(next);
+      } catch {
+        /* Illegal selections leave the current game unchanged. */
       }
-    } catch {
       setSelectedSquare(null);
       setPossibleMoves([]);
-    }
-  };
+    },
+    [],
+  );
 
+  useEffect(() => {
+    const engine = new RedoxChessEngine();
+    redoxchessRef.current = engine;
+    let disposed = false;
+    engine
+      .init()
+      .then(() => {
+        if (!disposed) setEngineReady(true);
+      })
+      .catch(() => {
+        if (!disposed)
+          setEngineError(
+            "Chess engine is unavailable. Start a new game to retry.",
+          );
+      });
+    return () => {
+      disposed = true;
+      engine.quit();
+      if (redoxchessRef.current === engine) redoxchessRef.current = null;
+    };
+  }, [engineGeneration]);
+
+  useEffect(() => {
+    const engine = redoxchessRef.current;
+    if (
+      !engineReady ||
+      engineError ||
+      !engine ||
+      game.turn() !== "b" ||
+      game.isGameOver()
+    )
+      return;
+    const fen = game.fen();
+    let cancelled = false;
+    engine.setPosition(fen);
+    engine.getBestMove((move) => {
+      if (cancelled || gameRef.current.fen() !== fen) return;
+      if (!move) {
+        setEngineError(
+          "Chess engine is unavailable. Start a new game to retry.",
+        );
+        return;
+      }
+      makeMove(
+        move.slice(0, 2) as Square,
+        move.slice(2, 4) as Square,
+        (move[4] || "q") as PieceSymbol,
+      );
+    }, 12);
+    return () => {
+      cancelled = true;
+      engine.stop();
+    };
+  }, [game, engineReady, engineError, makeMove]);
+
+  useEffect(() => () => chatRequest.current?.abort(), []);
   const resetGame = () => {
-    setGame(new Chess());
+    redoxchessRef.current?.stop();
+    const freshGame = new Chess();
+    gameRef.current = freshGame;
+    setGame(freshGame);
+    setEngineReady(false);
+    setEngineError(null);
+    setEngineGeneration((value) => value + 1);
     setSelectedSquare(null);
     setPossibleMoves([]);
     setMoveHistory([]);
     setCapturedWhite([]);
     setCapturedBlack([]);
     setLastMove(null);
-    setGameStatus("White's turn");
+
     setBoardFlipped(false);
   };
 
   const flipBoard = () => {
     // If game is in progress, ask to start new game
     if (moveHistory.length > 0) {
-      if (window.confirm('Start new game?')) {
+      if (window.confirm("Start new game?")) {
         resetGame();
         setBoardFlipped(!boardFlipped);
       }
@@ -224,58 +239,71 @@ const Play = () => {
   };
 
   const sendMessage = async () => {
-    if (!chatInput.trim()) return;
+    if (!chatInput.trim() || isTyping || chatRequest.current) return;
+    const controller = new AbortController();
+    chatRequest.current = controller;
 
-    const userMessage: ChatMessage = { role: 'user', content: chatInput };
-    setChatMessages(prev => [...prev, userMessage]);
-    setChatInput('');
+    const userMessage: ChatMessage = { role: "user", content: chatInput };
+    setChatMessages((prev) => [...prev, userMessage]);
+    setChatInput("");
     setIsTyping(true);
 
     try {
       const messages = [
-        { role: 'system', content: SYSTEM_PROMPT },
-        ...chatMessages.filter(m => m.role !== 'system').map(m => ({
-          role: m.role,
-          content: m.content
-        })),
-        { role: 'user', content: chatInput }
+        ...chatMessages
+          .filter((m) => m.role !== "system")
+          .slice(-19)
+          .map((m) => ({
+            role: m.role,
+            content: m.content.slice(0, 2000),
+          })),
+        { role: "user", content: chatInput },
       ];
 
-      const response = await fetch('/api/chat', {
-        method: 'POST',
+      while (
+        messages.reduce((total, message) => total + message.content.length, 0) >
+          12000 &&
+        messages.length > 1
+      )
+        messages.shift();
+      const response = await fetch("/api/chat", {
+        signal: controller.signal,
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           messages: messages,
         }),
       });
 
+      if (!response.ok) throw new Error("Chat unavailable");
       const data = await response.json();
 
       if (data.choices && data.choices[0]?.message?.content) {
         const assistantMessage: ChatMessage = {
-          role: 'assistant',
-          content: data.choices[0].message.content
+          role: "assistant",
+          content: data.choices[0].message.content,
         };
-        setChatMessages(prev => [...prev, assistantMessage]);
+        setChatMessages((prev) => [...prev, assistantMessage]);
       } else {
-        throw new Error('Invalid response');
+        throw new Error("Invalid response");
       }
-    } catch (error) {
-      console.error('Chat error:', error);
+    } catch {
+      if (controller.signal.aborted) return;
       const errorMessage: ChatMessage = {
-        role: 'assistant',
-        content: 'Sorry, having some connection issues. Try again? 😅'
+        role: "assistant",
+        content: "Sorry, having some connection issues. Try again? 😅",
       };
-      setChatMessages(prev => [...prev, errorMessage]);
+      setChatMessages((prev) => [...prev, errorMessage]);
     } finally {
-      setIsTyping(false);
+      if (!controller.signal.aborted) setIsTyping(false);
+      chatRequest.current = null;
     }
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       sendMessage();
     }
@@ -286,11 +314,13 @@ const Play = () => {
     const key = `${piece.color}${piece.type.toUpperCase()}`;
     const svg = PIECES[key];
     if (!svg) return null;
-    return <div className="chess-piece" dangerouslySetInnerHTML={{ __html: svg }} />;
+    return (
+      <div className="chess-piece" dangerouslySetInnerHTML={{ __html: svg }} />
+    );
   };
 
   const isSquareLight = (file: string, rank: string): boolean => {
-    const fileIndex = 'abcdefgh'.indexOf(file);
+    const fileIndex = "abcdefgh".indexOf(file);
     const rankIndex = parseInt(rank) - 1;
     return (fileIndex + rankIndex) % 2 === 1;
   };
@@ -300,7 +330,11 @@ const Play = () => {
       const key = `${color}${piece.toUpperCase()}`;
       const svg = PIECES[key];
       return (
-        <div key={index} className="captured-piece" dangerouslySetInnerHTML={{ __html: svg || '' }} />
+        <div
+          key={index}
+          className="captured-piece"
+          dangerouslySetInnerHTML={{ __html: svg || "" }}
+        />
       );
     });
   };
@@ -310,8 +344,8 @@ const Play = () => {
     for (let i = 0; i < moveHistory.length; i += 2) {
       formatted.push({
         moveNum: Math.floor(i / 2) + 1,
-        white: moveHistory[i]?.san || '',
-        black: moveHistory[i + 1]?.san || ''
+        white: moveHistory[i]?.san || "",
+        black: moveHistory[i + 1]?.san || "",
       });
     }
     return formatted;
@@ -341,7 +375,9 @@ const Play = () => {
             {isTyping && (
               <div className="chat-message assistant">
                 <div className="message-content typing">
-                  <span></span><span></span><span></span>
+                  <span></span>
+                  <span></span>
+                  <span></span>
                 </div>
               </div>
             )}
@@ -353,10 +389,18 @@ const Play = () => {
               placeholder="Type a message..."
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
-              onKeyPress={handleKeyPress}
+              onKeyDown={handleKeyPress}
+              maxLength={2000}
+              aria-label="Chat message"
               data-cursor="disable"
             />
-            <button className="chat-send-btn" onClick={sendMessage} data-cursor="disable">
+            <button
+              className="chat-send-btn"
+              disabled={isTyping}
+              aria-label="Send message"
+              onClick={sendMessage}
+              data-cursor="disable"
+            >
               ➤
             </button>
           </div>
@@ -368,46 +412,68 @@ const Play = () => {
           <div className="player-bar opponent-bar">
             <div className="player-info">
               <div className="player-avatar">
-                <img src="/images/arjun_profile.png" alt="Arjun" />
+                <Image
+                  src="/images/arjun_profile.png"
+                  alt="Arjun"
+                  width={48}
+                  height={48}
+                />
               </div>
               <div className="player-details">
                 <span className="player-name">Arjun</span>
-                <span className="player-rating">{engineThinking ? '🤔 Thinking...' : 'ELO 2200'}</span>
+                <span className="player-rating">
+                  {engineThinking ? "🤔 Thinking..." : "ELO 2200"}
+                </span>
               </div>
             </div>
             <div className="captured-pieces">
-              {renderCapturedPieces(capturedWhite, 'w')}
+              {renderCapturedPieces(capturedWhite, "w")}
             </div>
           </div>
 
           {/* Chess Board */}
           <div className="chess-board-wrapper">
             <div className="chess-board">
-              {ranks.map((rank) => (
+              {ranks.map((rank) =>
                 files.map((file) => {
                   const square = `${file}${rank}` as Square;
                   const piece = getPieceAt(square);
                   const isLight = isSquareLight(file, rank);
                   const isSelected = selectedSquare === square;
                   const isPossibleMove = possibleMoves.includes(square);
-                  const isLastMoveSquare = lastMove && (lastMove.from === square || lastMove.to === square);
-                  const isCheck = game.isCheck() && piece?.type === 'k' && piece?.color === game.turn();
+                  const isLastMoveSquare =
+                    lastMove &&
+                    (lastMove.from === square || lastMove.to === square);
+                  const isCheck =
+                    game.isCheck() &&
+                    piece?.type === "k" &&
+                    piece?.color === game.turn();
 
                   return (
                     <div
                       key={square}
-                      className={`chess-square ${isLight ? 'light' : 'dark'} 
-                        ${isSelected ? 'selected' : ''} 
-                        ${isLastMoveSquare ? 'last-move' : ''}
-                        ${isCheck ? 'in-check' : ''}`}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`${square}: ${piece ? `${piece.color === "w" ? "White" : "Black"} ${{ p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" }[piece.type]}` : "empty"}`}
+                      aria-pressed={isSelected}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          handleSquareClick(square);
+                        }
+                      }}
+                      className={`chess-square ${isLight ? "light" : "dark"}
+                        ${isSelected ? "selected" : ""}
+                        ${isLastMoveSquare ? "last-move" : ""}
+                        ${isCheck ? "in-check" : ""}`}
                       onClick={() => handleSquareClick(square)}
                       data-cursor="disable"
                     >
                       {/* Coordinate labels */}
-                      {file === (boardFlipped ? 'h' : 'a') && (
+                      {file === (boardFlipped ? "h" : "a") && (
                         <span className="coord-rank">{rank}</span>
                       )}
-                      {rank === (boardFlipped ? '8' : '1') && (
+                      {rank === (boardFlipped ? "8" : "1") && (
                         <span className="coord-file">{file}</span>
                       )}
 
@@ -416,12 +482,14 @@ const Play = () => {
 
                       {/* Possible move indicator */}
                       {isPossibleMove && (
-                        <div className={`move-indicator ${piece ? 'capture' : ''}`} />
+                        <div
+                          className={`move-indicator ${piece ? "capture" : ""}`}
+                        />
                       )}
                     </div>
                   );
-                })
-              ))}
+                }),
+              )}
             </div>
           </div>
 
@@ -433,11 +501,13 @@ const Play = () => {
               </div>
               <div className="player-details">
                 <span className="player-name">You</span>
-                <span className="player-rating">{playerColor === 'w' ? 'White' : 'Black'}</span>
+                <span className="player-rating">
+                  {playerColor === "w" ? "White" : "Black"}
+                </span>
               </div>
             </div>
             <div className="captured-pieces">
-              {renderCapturedPieces(capturedBlack, 'b')}
+              {renderCapturedPieces(capturedBlack, "b")}
             </div>
           </div>
         </div>
@@ -446,7 +516,14 @@ const Play = () => {
         <div className="chess-side-panel right-panel">
           {/* Game Status */}
           <div className="game-status">
-            <span className={game.isCheck() ? 'check' : ''}>{gameStatus}</span>
+            <span className={game.isCheck() ? "check" : ""}>
+              {gameStatus}
+              {engineError && (
+                <span role="alert" className="engine-error">
+                  {engineError}
+                </span>
+              )}
+            </span>
           </div>
 
           {/* Move History */}
@@ -465,10 +542,18 @@ const Play = () => {
 
           {/* Controls */}
           <div className="game-controls">
-            <button onClick={resetGame} className="control-btn" data-cursor="disable">
+            <button
+              onClick={resetGame}
+              className="control-btn"
+              data-cursor="disable"
+            >
               New Game
             </button>
-            <button onClick={flipBoard} className="control-btn" data-cursor="disable">
+            <button
+              onClick={flipBoard}
+              className="control-btn"
+              data-cursor="disable"
+            >
               Flip Board
             </button>
           </div>

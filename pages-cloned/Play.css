@@ -16,7 +16,7 @@ body:has(.play-page) {
 
 /* Glowing orbs like home page */
 .play-page::before {
-  content: '';
+  content: "";
   position: fixed;
   top: -150px;
   left: -150px;
@@ -33,7 +33,7 @@ body:has(.play-page) {
 }
 
 .play-page::after {
-  content: '';
+  content: "";
   position: fixed;
   bottom: -100px;
   right: -100px;
@@ -50,7 +50,6 @@ body:has(.play-page) {
 }
 
 @keyframes floatOrb1 {
-
   0%,
   100% {
     transform: translate(0, 0) scale(1);
@@ -62,7 +61,6 @@ body:has(.play-page) {
 }
 
 @keyframes floatOrb2 {
-
   0%,
   100% {
     transform: translate(0, 0) scale(1);
@@ -180,7 +178,11 @@ body:has(.play-page) {
 .player-avatar {
   width: 32px;
   height: 32px;
-  background: linear-gradient(135deg, rgba(251, 141, 255, 0.2), rgba(194, 164, 255, 0.1));
+  background: linear-gradient(
+    135deg,
+    rgba(251, 141, 255, 0.2),
+    rgba(194, 164, 255, 0.1)
+  );
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -242,7 +244,11 @@ body:has(.play-page) {
 .chess-board-wrapper {
   position: relative;
   padding: 10px;
-  background: linear-gradient(145deg, rgba(20, 15, 25, 0.95), rgba(11, 8, 12, 0.98));
+  background: linear-gradient(
+    145deg,
+    rgba(20, 15, 25, 0.95),
+    rgba(11, 8, 12, 0.98)
+  );
   border-radius: 16px;
   box-shadow:
     0 0 80px rgba(251, 141, 255, 0.12),
@@ -266,12 +272,24 @@ body:has(.play-page) {
 
 /* Chess Square */
 .chess-square {
+  outline-offset: -3px;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   transition: background-color 0.15s ease;
+}
+
+.chess-square:focus-visible {
+  outline: 3px solid #c2a4ff;
+  z-index: 1;
+}
+.engine-error {
+  display: block;
+  font-size: 12px;
+  margin-top: 8px;
+  color: #eae5ec;
 }
 
 .chess-square.light {
@@ -291,7 +309,11 @@ body:has(.play-page) {
 }
 
 .chess-square.in-check {
-  background: radial-gradient(circle at center, #ff4444 0%, transparent 70%) !important;
+  background: radial-gradient(
+    circle at center,
+    #ff4444 0%,
+    transparent 70%
+  ) !important;
 }
 
 /* Coordinate Labels */
@@ -704,7 +726,6 @@ body:has(.play-page) {
 }
 
 @keyframes typingDot {
-
   0%,
   60%,
   100% {

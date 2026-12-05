@@ -13,65 +13,79 @@ export let lenis: Lenis | null = null;
 
 const Navbar = () => {
   useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    // Initialize Lenis smooth scroll
-    lenis = new Lenis({
-      duration: 1.7,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: "vertical",
-      gestureOrientation: "vertical",
-      smoothWheel: true,
-      wheelMultiplier: 1.7,
-      touchMultiplier: 2,
-      infinite: false,
-    });
-
-    // Start paused
-    lenis.stop();
-
-    // Handle smooth scroll animation frame
-    function raf(time: number) {
-      lenis?.raf(time);
-      requestAnimationFrame(raf);
-    }
-    requestAnimationFrame(raf);
-
-    // Handle navigation links
-    let links = document.querySelectorAll(".header ul a");
-    links.forEach((elem) => {
-      let element = elem as HTMLAnchorElement;
-      element.addEventListener("click", (e) => {
-        if (typeof window !== "undefined" && window.innerWidth > 1024) {
-          e.preventDefault();
-          let elem = e.currentTarget as HTMLAnchorElement;
-          let section = elem.getAttribute("data-href");
-          if (section && lenis) {
-            const target = document.querySelector(section) as HTMLElement;
-            if (target) {
-              lenis.scrollTo(target, {
-                offset: 0,
-                duration: 1.5,
-              });
-            }
-          }
-        }
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let instance: Lenis | null = null;
+    let frame = 0;
+    const animate = (time: number) => {
+      instance?.raf(time);
+      if (!document.hidden) frame = requestAnimationFrame(animate);
+    };
+    const visibility = () => {
+      cancelAnimationFrame(frame);
+      if (instance && !document.hidden) frame = requestAnimationFrame(animate);
+    };
+    const configure = () => {
+      cancelAnimationFrame(frame);
+      instance?.destroy();
+      instance = null;
+      lenis = null;
+      if (preference.matches) return;
+      instance = new Lenis({
+        duration: 1.7,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        orientation: "vertical",
+        gestureOrientation: "vertical",
+        smoothWheel: true,
+        wheelMultiplier: 1.7,
+        touchMultiplier: 2,
+        infinite: false,
       });
-    });
-
-    // Handle resize
-    window.addEventListener("resize", () => {
-      lenis?.resize();
-    });
-
+      lenis = instance;
+      if (!document.querySelector(".main-active")) instance.stop();
+      frame = requestAnimationFrame(animate);
+    };
+    configure();
+    const click = (event: Event) => {
+      if (!instance) return;
+      const link = event.currentTarget as HTMLAnchorElement;
+      const selector = link.dataset.href;
+      const target = selector
+        ? document.querySelector<HTMLElement>(selector)
+        : null;
+      if (!target) return;
+      event.preventDefault();
+      instance.scrollTo(target, { offset: -90, duration: 1.2 });
+    };
+    const resize = () => instance?.resize();
+    const links = document.querySelectorAll<HTMLAnchorElement>(
+      ".header a[data-href]",
+    );
+    links.forEach((link) => link.addEventListener("click", click));
+    window.addEventListener("resize", resize, { passive: true });
+    document.addEventListener("visibilitychange", visibility);
+    preference.addEventListener("change", configure);
     return () => {
-      lenis?.destroy();
+      cancelAnimationFrame(frame);
+      links.forEach((link) => link.removeEventListener("click", click));
+      window.removeEventListener("resize", resize);
+      document.removeEventListener("visibilitychange", visibility);
+      preference.removeEventListener("change", configure);
+      instance?.destroy();
+      lenis = null;
     };
   }, []);
   return (
     <>
-      <div className="header">
-        <a href="/#" className="navbar-title" data-cursor="disable">
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
+      <nav className="header" aria-label="Main navigation">
+        <a
+          href="#landingDiv"
+          data-href="#landingDiv"
+          className="navbar-title"
+          data-cursor="disable"
+        >
           AMB
         </a>
         <a
@@ -98,7 +112,7 @@ const Navbar = () => {
             </a>
           </li>
         </ul>
-      </div>
+      </nav>
 
       <div className="landing-circle1"></div>
       <div className="landing-circle2"></div>

@@ -1,42 +1,38 @@
 import "./styles/Career.css";
-import { config } from "../../config";
-
-const getDisplayYear = (period: string) => {
-  if (period.includes("Present")) return "NOW";
-  if (period.includes(" - ")) {
-    return period.split(" - ")[0]; // Show start year for ranges
-  }
-  return period; // Single year like "2021"
-};
-
-const Career = () => {
-  return (
-    <div className="career-section section-container">
-      <div className="career-container">
-        <h2>
-          My career <span>&</span>
-          <br /> experience
-        </h2>
-        <div className="career-info">
-          <div className="career-timeline">
-            <div className="career-dot"></div>
-          </div>
-          {config.experiences.map((exp, index) => (
-            <div key={index} className="career-info-box">
-              <div className="career-info-in">
-                <div className="career-role">
-                  <h4>{exp.position}</h4>
-                  <h5>{exp.company}</h5>
-                </div>
-                <h3>{getDisplayYear(exp.period)}</h3>
-              </div>
-              <p>{exp.description}</p>
-            </div>
-          ))}
+import { resumeExperiences } from "@/data/resume";
+const Career = () => (
+  <section
+    className="career-section section-container"
+    aria-labelledby="career-heading"
+  >
+    <div className="career-container">
+      <h2 id="career-heading">
+        My career <span>&</span>
+        <br /> experience
+      </h2>
+      <div className="career-info">
+        <div className="career-timeline" aria-hidden="true">
+          <div className="career-dot" />
         </div>
+        {resumeExperiences.map((experience) => (
+          <article key={experience.company} className="career-info-box">
+            <div className="career-info-in">
+              <p className="career-period">{experience.duration}</p>
+              <h3>{experience.role}</h3>
+              <p className="career-company">{experience.company}</p>
+              {experience.location && (
+                <p className="career-location">{experience.location}</p>
+              )}
+            </div>
+            <ul className="career-highlights">
+              {experience.highlights.map((highlight) => (
+                <li key={highlight}>{highlight}</li>
+              ))}
+            </ul>
+          </article>
+        ))}
       </div>
     </div>
-  );
-};
-
+  </section>
+);
 export default Career;

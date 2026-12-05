@@ -34,7 +34,7 @@
 
 .about-me .split-word {
   display: inline-block;
-  margin-right: 0.3em;
+  margin-right: 0;
 }
 
 .about-me .split-line {
@@ -89,8 +89,8 @@
     width: 50%;
   }
   .about-me p {
-    font-size: 1.9vw;
-    line-height: 2.3vw;
+    font-size: clamp(20px, 1.8vw, 28px);
+    line-height: 1.55;
   }
 }
 @media only screen and (min-width: 1950px) {

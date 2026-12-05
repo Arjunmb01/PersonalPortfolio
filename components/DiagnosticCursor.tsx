@@ -22,8 +22,14 @@ export default function DiagnosticCursor() {
     // Set initial custom cursor position
     gsap.set(cursor, { xPercent: -50, yPercent: -50, x: 0, y: 0 });
 
-    const xTo = gsap.quickTo(cursor, "x", { duration: 0.1, ease: "power3.out" });
-    const yTo = gsap.quickTo(cursor, "y", { duration: 0.1, ease: "power3.out" });
+    const xTo = gsap.quickTo(cursor, "x", {
+      duration: 0.1,
+      ease: "power3.out",
+    });
+    const yTo = gsap.quickTo(cursor, "y", {
+      duration: 0.1,
+      ease: "power3.out",
+    });
 
     const handleMouseMove = (e: MouseEvent) => {
       if (!isVisible) setIsVisible(true);
@@ -43,11 +49,13 @@ export default function DiagnosticCursor() {
     // Generic Hover delegation
     const handleMouseOver = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
-      const interactiveEl = target.closest("a, button, input, textarea, select, [role='button']");
+      const interactiveEl = target.closest(
+        "a, button, input, textarea, select, [role='button']",
+      );
 
       if (interactiveEl) {
         setIsHovered(true);
-        
+
         // Compute label
         const dataCursor = interactiveEl.getAttribute("data-cursor");
         if (dataCursor) {
@@ -56,8 +64,13 @@ export default function DiagnosticCursor() {
           const tagName = interactiveEl.tagName.toLowerCase();
           if (tagName === "a") {
             const href = interactiveEl.getAttribute("href") || "";
-            setHoverLabel(`LINK // ${href.startsWith("#") ? href : href.slice(0, 15)}`);
-          } else if (tagName === "button" || interactiveEl.getAttribute("role") === "button") {
+            setHoverLabel(
+              `LINK // ${href.startsWith("#") ? href : href.slice(0, 15)}`,
+            );
+          } else if (
+            tagName === "button" ||
+            interactiveEl.getAttribute("role") === "button"
+          ) {
             setHoverLabel("CMD // EXECUTE");
           } else if (["input", "textarea"].includes(tagName)) {
             setHoverLabel("INPUT // FOCUS");
@@ -70,7 +83,9 @@ export default function DiagnosticCursor() {
 
     const handleMouseOut = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
-      const interactiveEl = target.closest("a, button, input, textarea, select, [role='button']");
+      const interactiveEl = target.closest(
+        "a, button, input, textarea, select, [role='button']",
+      );
 
       if (interactiveEl) {
         setIsHovered(false);
@@ -102,7 +117,9 @@ export default function DiagnosticCursor() {
       style={{ left: 0, top: 0 }}
     >
       <span className="custom-cursor-text">
-        {hoverLabel ? hoverLabel : `SYS.X // ${coords.x.toString().padStart(4, "0")} : Y // ${coords.y.toString().padStart(4, "0")}`}
+        {hoverLabel
+          ? hoverLabel
+          : `SYS.X // ${coords.x.toString().padStart(4, "0")} : Y // ${coords.y.toString().padStart(4, "0")}`}
       </span>
     </div>
   );

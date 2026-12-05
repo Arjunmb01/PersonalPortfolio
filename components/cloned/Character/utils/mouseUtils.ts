@@ -2,7 +2,7 @@ import * as THREE from "three";
 
 export const handleMouseMove = (
   event: MouseEvent,
-  setMousePosition: (x: number, y: number) => void
+  setMousePosition: (x: number, y: number) => void,
 ) => {
   const mouseX = (event.clientX / window.innerWidth) * 2 - 1;
   const mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
@@ -11,7 +11,7 @@ export const handleMouseMove = (
 
 export const handleTouchMove = (
   event: TouchEvent,
-  setMousePosition: (x: number, y: number) => void
+  setMousePosition: (x: number, y: number) => void,
 ) => {
   const mouseX = (event.touches[0].clientX / window.innerWidth) * 2 - 1;
   const mouseY = -(event.touches[0].clientY / window.innerHeight) * 2 + 1;
@@ -23,8 +23,8 @@ export const handleTouchEnd = (
     x: number,
     y: number,
     interpolationX: number,
-    interpolationY: number
-  ) => void
+    interpolationY: number,
+  ) => void,
 ) => {
   setTimeout(() => {
     setMousePosition(0, 0, 0.03, 0.03);
@@ -40,7 +40,7 @@ export const handleHeadRotation = (
   mouseY: number,
   interpolationX: number,
   interpolationY: number,
-  lerp: (x: number, y: number, t: number) => number
+  lerp: (x: number, y: number, t: number) => number,
 ) => {
   if (!headBone) return;
   if (window.scrollY < 200) {
@@ -48,29 +48,29 @@ export const handleHeadRotation = (
     headBone.rotation.y = lerp(
       headBone.rotation.y,
       mouseX * maxRotation,
-      interpolationY
+      interpolationY,
     );
-    let minRotationX = -0.3;
-    let maxRotationX = 0.4;
+    const minRotationX = -0.3;
+    const maxRotationX = 0.4;
     if (mouseY > minRotationX) {
       if (mouseY < maxRotationX) {
         headBone.rotation.x = lerp(
           headBone.rotation.x,
           -mouseY - 0.5 * maxRotation,
-          interpolationX
+          interpolationX,
         );
       } else {
         headBone.rotation.x = lerp(
           headBone.rotation.x,
           -maxRotation - 0.5 * maxRotation,
-          interpolationX
+          interpolationX,
         );
       }
     } else {
       headBone.rotation.x = lerp(
         headBone.rotation.x,
         -minRotationX - 0.5 * maxRotation,
-        interpolationX
+        interpolationX,
       );
     }
   } else {

@@ -12,53 +12,49 @@ gsap.registerPlugin(ScrollTrigger);
 
 const Work = () => {
   useEffect(() => {
-    // Disable pinning on mobile to allow scrolling
-    if (window.innerWidth <= 768) return;
-
-    let translateX: number = 0;
-
-    function setTranslateX() {
-      const box = document.getElementsByClassName("work-box");
-      if (box.length === 0) return;
-      const rectLeft = document
-        .querySelector(".work-container")!
-        .getBoundingClientRect().left;
-      const rect = box[0].getBoundingClientRect();
-      const parentWidth = box[0].parentElement!.getBoundingClientRect().width;
-      let padding: number =
-        parseInt(window.getComputedStyle(box[0]).padding) / 2;
-      translateX = rect.width * box.length - (rectLeft + parentWidth) + padding;
-    }
-
-    setTranslateX();
-
-    let timeline = gsap.timeline({
-      scrollTrigger: {
-        trigger: ".work-section",
-        start: "top top",
-        end: `+=${translateX}`,
-        scrub: 1,
-        pin: true,
-        pinSpacing: true,
-        anticipatePin: 1,
-        id: "work",
-        invalidateOnRefresh: true,
+    const media = gsap.matchMedia();
+    media.add(
+      "(min-width: 769px) and (prefers-reduced-motion: no-preference)",
+      () => {
+        const flex = document.querySelector<HTMLElement>(".work-flex");
+        const container =
+          document.querySelector<HTMLElement>(".work-container");
+        if (!flex || !container) return;
+        const distance = () =>
+          Math.max(0, flex.scrollWidth - container.clientWidth);
+        const tween = gsap.to(flex, {
+          x: () => -distance(),
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".work-section",
+            start: "top top",
+            end: () => `+=${Math.max(1, distance())}`,
+            scrub: 1,
+            pin: true,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            id: "work",
+          },
+        });
+        const focus = (event: FocusEvent) => {
+          const card =
+            event.target instanceof Element
+              ? event.target.closest<HTMLElement>(".work-box")
+              : null;
+          const trigger = tween.scrollTrigger;
+          if (card && trigger)
+            trigger.scroll(
+              trigger.start + Math.min(distance(), card.offsetLeft),
+            );
+        };
+        flex.addEventListener("focusin", focus);
+        ScrollTrigger.refresh();
+        return () => {
+          flex.removeEventListener("focusin", focus);
+        };
       },
-    });
-
-    timeline.to(".work-flex", {
-      x: -translateX,
-      ease: "none",
-    });
-
-    // Refresh ScrollTrigger after layout settles
-    ScrollTrigger.refresh();
-
-    // Clean up
-    return () => {
-      timeline.kill();
-      ScrollTrigger.getById("work")?.kill();
-    };
+    );
+    return () => media.revert();
   }, []);
   return (
     <div className="work-section" id="work">
@@ -81,7 +77,11 @@ const Work = () => {
                 <h4>Tools and features</h4>
                 <p>{project.technologies}</p>
               </div>
-              <WorkImage image={project.image} alt={project.title} />
+              <WorkImage
+                image={project.image}
+                alt={project.title}
+                link={project.liveUrl}
+              />
             </div>
           ))}
           {/* See All Works Button */}
@@ -89,7 +89,11 @@ const Work = () => {
             <div className="see-all-works">
               <h3>Want to see more?</h3>
               <p>Explore all of my projects and creations</p>
-              <Link href="/myworks" className="see-all-btn" data-cursor="disable">
+              <Link
+                href="/myworks"
+                className="see-all-btn"
+                data-cursor="disable"
+              >
                 See All Works →
               </Link>
             </div>

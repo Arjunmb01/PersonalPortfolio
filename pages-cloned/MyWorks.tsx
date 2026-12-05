@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { config } from "../config";
 import "./MyWorks.css";
 
@@ -22,7 +23,13 @@ const MyWorks = () => {
           <div className="myworks-card" key={project.id} data-cursor="disable">
             <div className="myworks-card-number">0{index + 1}</div>
             <div className="myworks-card-image">
-              <img src={project.image} alt={project.title} />
+              <Image
+                src={project.image}
+                alt={project.title}
+                fill
+                sizes="(max-width: 768px) 90vw, (max-width: 1200px) 45vw, 30vw"
+                style={{ objectFit: "cover" }}
+              />
             </div>
             <div className="myworks-card-info">
               <h3>{project.title}</h3>

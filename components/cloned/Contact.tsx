@@ -11,6 +11,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const Contact = () => {
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const contactTimeline = gsap.timeline({
       scrollTrigger: {
         trigger: ".contact-section",
@@ -32,7 +33,7 @@ const Contact = () => {
         y: 0,
         duration: 0.8,
         ease: "power3.out",
-      }
+      },
     );
 
     // Animate contact boxes with stagger from bottom
@@ -49,7 +50,7 @@ const Contact = () => {
         stagger: 0.15,
         ease: "power3.out",
       },
-      "-=0.4"
+      "-=0.4",
     );
 
     // Clean up
@@ -125,7 +126,8 @@ const Contact = () => {
           </div>
           <div className="contact-box">
             <h2>
-              Designed and Developed <br /> by <span>{config.developer.fullName}</span>
+              Designed and Developed <br /> by{" "}
+              <span>{config.developer.fullName}</span>
             </h2>
             <h5>
               <MdCopyright /> {new Date().getFullYear()}
