@@ -1,10 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  experimental: {
-    // Avoid loopback sockets for CSS transforms in restricted environments.
-    turbopackPluginRuntimeStrategy: "workerThreads",
-  },
+  // Local restricted environments need socket-free CSS transforms. Vercel uses
+  // the default runtime, which avoids the Node 24 worker-thread warning.
+  experimental: process.env.VERCEL
+    ? undefined
+    : { turbopackPluginRuntimeStrategy: "workerThreads" },
 };
 
 export default nextConfig;
