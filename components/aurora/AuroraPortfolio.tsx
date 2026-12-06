@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { resumeExperiences, resumeSkillGroups } from "@/data/resume";
+import { resumeSkillGroups } from "@/data/resume";
 import { config } from "@/config";
 import NetworkCanvas from "./NetworkCanvas";
 import { CountUp, GlowCard, Reveal, Typewriter } from "./Interactions";
 import ContactForm from "./ContactForm";
 import ProjectWindow from "./ProjectWindow";
+import Journey from "./Journey";
 import { caseStudies, heroPhrases, identity, stats } from "./content";
 import styles from "./Aurora.module.css";
 import { headingFont, bodyFont } from "./fonts";
@@ -232,57 +233,6 @@ function Skills() {
         Supporting skills: React, Next.js, Tailwind CSS, Redux Toolkit, TanStack
         Query, GSAP, and Framer Motion.
       </p>
-    </section>
-  );
-}
-
-function Journey() {
-  return (
-    <section
-      className={`${styles.section} ${styles.wrap}`}
-      id="journey"
-      aria-labelledby="journey-title"
-    >
-      <Reveal>
-        <h2 id="journey-title">
-          My <span className={styles.gradient}>journey</span>
-        </h2>
-        <p className={styles.sub}>
-          Experience, projects, and learning. Newest first.
-        </p>
-      </Reveal>
-      <ol className={styles.timeline}>
-        {resumeExperiences.map((experience) => (
-          <li key={experience.company}>
-            <Reveal>
-              <GlowCard className={`${styles.glass} ${styles.event}`}>
-                <p className={styles.period}>{experience.duration}</p>
-                <h3>{experience.role}</h3>
-                <p className={styles.company}>
-                  {experience.company}
-                  {experience.location ? ` · ${experience.location}` : ""}
-                </p>
-                <ul className={styles.highlights}>
-                  {experience.highlights.map((highlight) => (
-                    <li key={highlight}>{highlight}</li>
-                  ))}
-                </ul>
-              </GlowCard>
-            </Reveal>
-          </li>
-        ))}
-        <li>
-          <Reveal>
-            <GlowCard className={`${styles.glass} ${styles.event}`}>
-              <p className={styles.period}>2016–2020</p>
-              <h3>B.Tech in Instrumentation and Control Engineering</h3>
-              <p className={styles.company}>
-                S.N.M Institute of Management and Technology, Kerala
-              </p>
-            </GlowCard>
-          </Reveal>
-        </li>
-      </ol>
     </section>
   );
 }

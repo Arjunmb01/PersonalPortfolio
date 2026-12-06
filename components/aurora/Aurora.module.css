@@ -761,72 +761,284 @@
   color: var(--muted);
   margin-top: 28px;
 }
-.timeline {
-  position: relative;
-  list-style: none;
-  margin: 0 0 0 8px;
-  padding: 0 0 0 34px;
-  border-left: 2px solid var(--line);
+.journeyLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.5fr);
+  align-items: start;
+  gap: clamp(32px, 5vw, 72px);
 }
-.timeline::before {
-  content: "";
-  position: absolute;
-  left: -2px;
-  top: 0;
-  width: 2px;
-  height: 100%;
-  background: linear-gradient(var(--aurora), var(--emerald), var(--crimson));
-  opacity: 0.5;
+.journeyIntro {
+  position: sticky;
+  top: 108px;
+  padding: 10px 0 30px;
 }
-.timeline > li {
-  position: relative;
-  margin-bottom: 23px;
-}
-.timeline > li::before {
-  content: "";
-  position: absolute;
-  left: -43px;
-  top: 27px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: linear-gradient(var(--aurora), var(--emerald));
-  box-shadow:
-    0 0 0 5px var(--bg),
-    0 0 22px var(--glow);
-}
-.event {
-  padding: 25px 28px;
-}
-.period {
-  font:
-    600 13px/1.6 var(--font-aurora-heading),
-    system-ui,
-    sans-serif;
+.journeyEyebrow {
   color: var(--aurora);
-  margin-bottom: 7px;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  margin-bottom: 20px;
 }
-.event h3 {
-  font-size: 20px;
-  font-weight: 600;
-  margin: 0 0 4px;
+.journeyIntro h2 {
+  font-size: clamp(42px, 4.8vw, 64px);
+  line-height: 1.08;
 }
-.company {
+.journeyIntro h2 > span {
+  display: block;
+}
+.journeyDescription {
   color: var(--muted);
-  margin-bottom: 13px;
-}
-.highlights {
-  color: var(--muted);
-  list-style: disc;
-  padding-left: 20px;
-  font-size: 15px;
+  margin: 24px 0 30px;
+  max-width: 260px;
   line-height: 1.8;
 }
+.journeyResume {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--tx);
+  font-size: 14px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--aurora);
+}
+.journeyResume:hover {
+  color: var(--aurora);
+}
+.journeyList {
+  position: relative;
+  list-style: none;
+  padding: 0 0 0 36px;
+  margin: 0;
+  min-width: 0;
+}
+.journeyList::before {
+  content: "";
+  position: absolute;
+  width: 1px;
+  left: 7px;
+  top: 36px;
+  bottom: 40px;
+  background: linear-gradient(
+    var(--crimson),
+    var(--aurora) 20%,
+    var(--emerald) 80%,
+    transparent
+  );
+}
+.journeyStep {
+  position: relative;
+  margin-bottom: 20px;
+}
+.journeyStep:last-child {
+  margin-bottom: 0;
+}
+.journeyStep::before {
+  content: "";
+  position: absolute;
+  top: 35px;
+  left: -35px;
+  height: 13px;
+  width: 13px;
+  border: 3px solid var(--bg);
+  border-radius: 50%;
+  background: var(--aurora);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--aurora) 40%, transparent);
+  z-index: 1;
+}
+.journeyStep:first-child::before {
+  background: var(--crimson);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--crimson) 45%, transparent),
+    0 0 22px color-mix(in srgb, var(--crimson) 25%, transparent);
+}
+.journeyCard {
+  padding: 28px;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  border-radius: 18px;
+  transition: border-color 0.25s;
+}
+.journeyCard:hover {
+  border-color: color-mix(in srgb, var(--aurora) 45%, var(--line));
+}
+.journeyStep:first-child .journeyCard {
+  border-top: 2px solid var(--crimson);
+}
+.journeyCardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+.journeyRole {
+  min-width: 0;
+}
+.journeyRole h3 {
+  font-size: 22px;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  margin: 0 0 7px;
+  overflow-wrap: anywhere;
+}
+.journeyRole > p {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.journeyRole > p.journeyLocation {
+  margin-top: 6px;
+  font-size: 12px;
+}
+.journeyDate {
+  flex-shrink: 0;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+.journeyLatest,
+.journeyEducationLabel {
+  display: inline-block;
+  margin-bottom: 13px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  color: var(--crimson);
+}
+.journeyEducationLabel {
+  color: var(--aurora);
+}
+.journeyDetails {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.journeyDetails summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  list-style: none;
+  cursor: pointer;
+  min-height: 50px;
+  padding: 13px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tx);
+}
+.journeyDetails summary::-webkit-details-marker {
+  display: none;
+}
+.journeyDetails summary::after {
+  content: "";
+  display: block;
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--aurora);
+  border-bottom: 1.5px solid var(--aurora);
+  transform: rotate(45deg);
+  margin: -4px 3px 0 6px;
+  transition: transform 0.2s;
+}
+.journeyDetails[open] summary::after {
+  transform: rotate(225deg);
+  margin-top: 4px;
+}
+.journeyDetails summary:hover {
+  color: var(--aurora);
+}
+.journeyDetails summary:focus-visible {
+  outline: 2px solid var(--aurora);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.journeyDetailCount {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.highlights {
+  list-style: disc;
+  padding: 4px 0 0 18px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.85;
+}
 .highlights li + li {
-  margin-top: 7px;
+  margin-top: 13px;
 }
 .highlights li::marker {
-  color: var(--emerald);
+  color: var(--aurora);
+}
+.journeyEducation {
+  border-style: dashed;
+}
+.journeyEducation .journeyCardHeader {
+  flex-direction: column-reverse;
+  gap: 15px;
+}
+.journeyEducation .journeyRole h3 {
+  font-size: 18px;
+}
+@media (max-width: 1000px) {
+  .journeyLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .journeyIntro {
+    position: relative;
+    top: auto;
+    padding: 0;
+  }
+  .journeyIntro h2 > span {
+    display: inline;
+  }
+  .journeyIntro h2 {
+    font-size: clamp(36px, 6vw, 52px);
+  }
+  .journeyDescription {
+    max-width: none;
+    margin: 18px 0 12px;
+  }
+  .journeyResume {
+    margin-bottom: 10px;
+  }
+}
+@media (max-width: 600px) {
+  .journeyCard {
+    padding: 22px 19px;
+  }
+  .journeyList {
+    padding-left: 26px;
+  }
+  .journeyList::before {
+    left: 3px;
+  }
+  .journeyStep::before {
+    left: -29px;
+  }
+  .journeyCardHeader {
+    flex-direction: column-reverse;
+    gap: 16px;
+  }
+  .journeyRole h3 {
+    font-size: 21px;
+  }
+  .journeyDate {
+    font-size: 12px;
+  }
+  .journeyDetails {
+    margin-top: 20px;
+  }
+  .highlights {
+    font-size: 14px;
+    line-height: 1.8;
+  }
 }
 .contact {
   margin-top: 100px;
@@ -1079,18 +1291,6 @@
   }
   .product > span {
     height: 70px;
-  }
-  .event {
-    padding: 21px 18px;
-  }
-  .event h3 {
-    font-size: 18px;
-  }
-  .timeline {
-    padding-left: 26px;
-  }
-  .timeline > li::before {
-    left: -35px;
   }
   .form {
     padding: 22px 18px;
