@@ -1,13 +1,13 @@
 .page {
-  --bg: #f5f3ff;
-  --tx: #15152e;
-  --muted: #555577;
+  --bg: #f4f6f4;
+  --tx: #171c19;
+  --muted: #4d5c53;
   --card: rgba(255, 255, 255, 0.72);
-  --line: rgba(21, 21, 46, 0.14);
-  --teal: #0e9f8e;
-  --violet: #7c3aed;
-  --rose: #e11d74;
-  --glow: rgba(124, 58, 237, 0.16);
+  --line: rgba(23, 28, 25, 0.14);
+  --aurora: #087b51;
+  --emerald: #126647;
+  --crimson: #b51237;
+  --glow: rgba(8, 123, 81, 0.12);
   --on-primary: #fff;
   background: var(--bg);
   color: var(--tx);
@@ -22,7 +22,7 @@
 }
 :global(html):has(.page),
 :global(body):has(.page) {
-  background: #f5f3ff;
+  background: #f4f6f4;
 }
 :global(body):has(.page) {
   overflow-x: clip;
@@ -30,21 +30,21 @@
 }
 @media (prefers-color-scheme: dark) {
   .page {
-    --bg: #070912;
-    --tx: #eef0ff;
-    --muted: #a2a8cc;
+    --bg: #121416;
+    --tx: #f2f5f3;
+    --muted: #a6b0ac;
     --card: rgba(255, 255, 255, 0.05);
     --line: rgba(255, 255, 255, 0.12);
-    --teal: #2dd4bf;
-    --violet: #a78bfa;
-    --rose: #fb7185;
-    --glow: rgba(167, 139, 250, 0.2);
-    --on-primary: #070912;
+    --aurora: #3deca6;
+    --emerald: #13c68d;
+    --crimson: #ff526b;
+    --glow: rgba(61, 236, 166, 0.14);
+    --on-primary: #fff;
     color-scheme: dark;
   }
   :global(html):has(.page),
   :global(body):has(.page) {
-    background: #070912;
+    background: #121416;
   }
 }
 .page h1,
@@ -66,11 +66,11 @@
   text-decoration: none;
 }
 .page :is(a, button, input, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--teal);
+  outline: 2px solid var(--aurora);
   outline-offset: 5px;
 }
 .page ::selection {
-  background: var(--violet);
+  background: var(--emerald);
   color: var(--bg);
 }
 .page section[id] {
@@ -86,9 +86,9 @@
 .gradient {
   background: linear-gradient(
     100deg,
-    var(--teal),
-    var(--violet) 50%,
-    var(--rose)
+    var(--aurora),
+    var(--emerald) 50%,
+    var(--crimson)
   );
   background-size: 200% 100%;
   background-clip: text;
@@ -110,7 +110,7 @@
   border-radius: 8px;
   padding: 10px 16px;
   background: var(--bg);
-  color: var(--teal);
+  color: var(--aurora);
 }
 .skip:focus {
   transform: none;
@@ -144,7 +144,7 @@
   font-size: 14px;
 }
 .header nav a:hover {
-  color: var(--teal);
+  color: var(--aurora);
 }
 .button {
   display: inline-flex;
@@ -169,10 +169,10 @@
 }
 .button:hover {
   transform: translateY(-2px);
-  border-color: var(--violet);
+  border-color: var(--emerald);
 }
 .primary {
-  background: linear-gradient(100deg, var(--violet), var(--rose));
+  background: linear-gradient(100deg, #b51237, #d51c43);
   color: var(--on-primary);
   border-color: transparent;
 }
@@ -185,7 +185,7 @@
     radial-gradient(60% 50% at 18% 20%, var(--glow), transparent 70%),
     radial-gradient(
       50% 45% at 85% 75%,
-      color-mix(in srgb, var(--teal) 18%, transparent),
+      color-mix(in srgb, var(--aurora) 18%, transparent),
       transparent 70%
     );
 }
@@ -217,8 +217,8 @@
   height: 7px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: #16a34a;
-  box-shadow: 0 0 0 4px #16a34a20;
+  background: var(--aurora);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--aurora) 16%, transparent);
 }
 .hero h1 {
   font-size: clamp(48px, 8.5vw, 108px);
@@ -239,7 +239,7 @@
   display: inline-block;
   height: 1em;
   width: 2px;
-  background: var(--teal);
+  background: var(--aurora);
   margin-left: 5px;
   vertical-align: -0.1em;
   animation: blink 1s steps(1) infinite;
@@ -343,7 +343,7 @@
   margin: 0 0 6px;
 }
 .context {
-  color: var(--teal);
+  color: var(--aurora);
   font:
     600 13px/1.7 var(--font-aurora-heading),
     system-ui,
@@ -401,7 +401,7 @@
   gap: 14px 22px;
 }
 .projectLinks a {
-  color: var(--teal);
+  color: var(--aurora);
   font:
     600 14px/1.6 var(--font-aurora-heading),
     system-ui,
@@ -410,7 +410,7 @@
   text-underline-offset: 5px;
 }
 .projectLinks a:hover {
-  color: var(--violet);
+  color: var(--emerald);
 }
 .visual {
   min-width: 0;
@@ -436,7 +436,7 @@
   border-radius: 18px;
   background: var(--card);
   overflow: hidden;
-  box-shadow: 0 34px 60px -34px var(--violet);
+  box-shadow: 0 34px 60px -34px var(--emerald);
 }
 .windowBar {
   display: flex;
@@ -453,13 +453,13 @@
   flex-shrink: 0;
 }
 .windowBar > span:nth-child(1) {
-  background: color-mix(in srgb, var(--rose) 65%, transparent);
+  background: color-mix(in srgb, var(--crimson) 65%, transparent);
 }
 .windowBar > span:nth-child(2) {
-  background: color-mix(in srgb, var(--violet) 65%, transparent);
+  background: color-mix(in srgb, var(--emerald) 65%, transparent);
 }
 .windowBar > span:nth-child(3) {
-  background: color-mix(in srgb, var(--teal) 65%, transparent);
+  background: color-mix(in srgb, var(--aurora) 65%, transparent);
 }
 .windowBar p {
   font-size: 11px;
@@ -510,13 +510,13 @@
 .progress > span {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--teal), var(--violet));
+  background: linear-gradient(90deg, var(--aurora), var(--emerald));
   border-radius: 10px;
 }
 .status {
   border-radius: 999px;
   padding: 4px 8px;
-  background: color-mix(in srgb, var(--teal) 16%, transparent);
+  background: color-mix(in srgb, var(--aurora) 16%, transparent);
   font-size: 10px;
 }
 .videoGrid {
@@ -532,8 +532,8 @@
   padding: 12px;
   background: linear-gradient(
     150deg,
-    color-mix(in srgb, var(--violet) 30%, transparent),
-    color-mix(in srgb, var(--teal) 20%, transparent)
+    color-mix(in srgb, var(--emerald) 30%, transparent),
+    color-mix(in srgb, var(--aurora) 20%, transparent)
   );
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -547,7 +547,7 @@
   left: calc(50% - 24px);
   top: calc(45% - 24px);
   border-radius: 50%;
-  background: color-mix(in srgb, var(--violet) 40%, var(--bg));
+  background: color-mix(in srgb, var(--emerald) 40%, var(--bg));
 }
 .avatar::after {
   content: "";
@@ -578,8 +578,8 @@
   height: 90px;
   background: linear-gradient(
     150deg,
-    color-mix(in srgb, var(--rose) 30%, transparent),
-    color-mix(in srgb, var(--violet) 25%, transparent)
+    color-mix(in srgb, var(--crimson) 30%, transparent),
+    color-mix(in srgb, var(--emerald) 25%, transparent)
   );
   border-radius: 8px;
   margin-bottom: 12px;
@@ -600,8 +600,8 @@
 .product .fabric {
   background: repeating-linear-gradient(
     35deg,
-    color-mix(in srgb, var(--rose) 40%, transparent) 0 7px,
-    color-mix(in srgb, var(--violet) 40%, transparent) 7px 14px
+    color-mix(in srgb, var(--crimson) 40%, transparent) 0 7px,
+    color-mix(in srgb, var(--emerald) 40%, transparent) 7px 14px
   );
 }
 .product i {
@@ -638,7 +638,7 @@
   border-radius: 8px;
 }
 .kanban > div:nth-child(2) i {
-  border-left: 3px solid var(--teal);
+  border-left: 3px solid var(--aurora);
 }
 .chat {
   display: grid;
@@ -657,7 +657,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--violet) 30%, transparent);
+  background: color-mix(in srgb, var(--emerald) 30%, transparent);
 }
 .chatThread {
   display: flex;
@@ -669,16 +669,16 @@
 .chatThread > i {
   height: 32px;
   width: 70%;
-  background: color-mix(in srgb, var(--violet) 20%, transparent);
+  background: color-mix(in srgb, var(--emerald) 20%, transparent);
   border-radius: 10px 10px 10px 0;
 }
 .chatThread > i:nth-child(3) {
-  background: color-mix(in srgb, var(--teal) 20%, transparent);
+  background: color-mix(in srgb, var(--aurora) 20%, transparent);
   align-self: flex-end;
   border-radius: 10px 10px 0 10px;
 }
 .chatThread > div {
-  color: var(--teal);
+  color: var(--aurora);
   font-size: 11px;
   margin-top: auto;
 }
@@ -728,7 +728,7 @@
 .marqueeTrack li {
   padding: 10px 20px;
   border-radius: 999px;
-  border: 1px solid var(--teal);
+  border: 1px solid var(--aurora);
   background: var(--card);
   white-space: nowrap;
   font:
@@ -737,10 +737,10 @@
     sans-serif;
 }
 .marqueeTrack li:nth-child(3n + 2) {
-  border-color: var(--violet);
+  border-color: var(--emerald);
 }
 .marqueeTrack li:nth-child(3n) {
-  border-color: var(--rose);
+  border-color: var(--crimson);
 }
 .marquee:hover .marqueeTrack,
 .marquee:focus-within .marqueeTrack {
@@ -769,7 +769,7 @@
   top: 0;
   width: 2px;
   height: 100%;
-  background: linear-gradient(var(--teal), var(--violet), var(--rose));
+  background: linear-gradient(var(--aurora), var(--emerald), var(--crimson));
   opacity: 0.5;
 }
 .timeline > li {
@@ -784,7 +784,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: linear-gradient(var(--teal), var(--violet));
+  background: linear-gradient(var(--aurora), var(--emerald));
   box-shadow:
     0 0 0 5px var(--bg),
     0 0 22px var(--glow);
@@ -797,7 +797,7 @@
     600 13px/1.6 var(--font-aurora-heading),
     system-ui,
     sans-serif;
-  color: var(--teal);
+  color: var(--aurora);
   margin-bottom: 7px;
 }
 .event h3 {
@@ -820,7 +820,7 @@
   margin-top: 7px;
 }
 .highlights li::marker {
-  color: var(--violet);
+  color: var(--emerald);
 }
 .contact {
   margin-top: 100px;
@@ -884,11 +884,11 @@
   resize: vertical;
 }
 .field [aria-invalid="true"] {
-  border-color: var(--rose);
+  border-color: var(--crimson);
 }
 .error {
   min-height: 1.4em;
-  color: var(--rose);
+  color: var(--crimson);
   font-size: 13px;
   margin-top: 5px;
 }
@@ -900,7 +900,7 @@
   font-size: 13px;
 }
 .formStatus {
-  color: var(--teal);
+  color: var(--aurora);
   font-size: 14px;
 }
 .formStatus:empty {
@@ -914,8 +914,8 @@
 .resumeCard {
   background: linear-gradient(
     135deg,
-    color-mix(in srgb, var(--violet) 17%, var(--bg)),
-    color-mix(in srgb, var(--teal) 10%, var(--bg))
+    color-mix(in srgb, var(--emerald) 17%, var(--bg)),
+    color-mix(in srgb, var(--aurora) 10%, var(--bg))
   );
   padding: 25px;
 }
@@ -940,7 +940,7 @@
   margin-bottom: 5px;
 }
 .contactCard a {
-  color: var(--teal);
+  color: var(--aurora);
   overflow-wrap: anywhere;
   font-weight: 600;
 }

@@ -25,12 +25,12 @@ export default function NetworkCanvas({ className }: { className?: string }) {
     let pointer: { x: number; y: number } | null = null;
     let nodes: Node[] = [];
     let requests: RequestDot[] = [];
-    let colors = ["#0e9f8e", "#7c3aed", "#e11d74"];
+    let colors = ["#087b51", "#126647", "#b51237"];
 
     const updateColors = () => {
       colors = theme.matches
-        ? ["#2dd4bf", "#a78bfa", "#fb7185"]
-        : ["#0e9f8e", "#7c3aed", "#e11d74"];
+        ? ["#3deca6", "#13c68d", "#ff526b"]
+        : ["#087b51", "#126647", "#b51237"];
     };
     const draw = (time: number) => {
       frame = 0;
