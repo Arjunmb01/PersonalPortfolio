@@ -6,7 +6,13 @@ type Node = { x: number; y: number; vx: number; vy: number };
 type RequestDot = { from: Node; to: Node; progress: number };
 
 /** Decorative canvas; all essential portfolio content remains ordinary HTML. */
-export default function NetworkCanvas({ className }: { className?: string }) {
+export default function NetworkCanvas({
+  className,
+  fullPage = false,
+}: {
+  className?: string;
+  fullPage?: boolean;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -14,6 +20,11 @@ export default function NetworkCanvas({ className }: { className?: string }) {
     const hero = canvas?.parentElement;
     const context = canvas?.getContext("2d");
     if (!canvas || !hero || !context) return;
+    // Keep the canvas viewport-sized, even when the interaction surface is the
+    // entire page. A full document-sized bitmap would waste memory on long pages.
+    const interactionSurface = fullPage
+      ? (canvas.closest<HTMLElement>("[data-aurora-page]") ?? hero)
+      : hero;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const theme = window.matchMedia("(prefers-color-scheme: dark)");
     let width = 0,
@@ -155,8 +166,8 @@ export default function NetworkCanvas({ className }: { className?: string }) {
     resize();
     sizeObserver.observe(hero);
     intersection.observe(hero);
-    hero.addEventListener("pointermove", move, { passive: true });
-    hero.addEventListener("pointerleave", leave);
+    interactionSurface.addEventListener("pointermove", move, { passive: true });
+    interactionSurface.addEventListener("pointerleave", leave);
     document.addEventListener("visibilitychange", sync);
     motion.addEventListener("change", sync);
     theme.addEventListener("change", recolor);
@@ -165,13 +176,13 @@ export default function NetworkCanvas({ className }: { className?: string }) {
       cancelAnimationFrame(frame);
       sizeObserver.disconnect();
       intersection.disconnect();
-      hero.removeEventListener("pointermove", move);
-      hero.removeEventListener("pointerleave", leave);
+      interactionSurface.removeEventListener("pointermove", move);
+      interactionSurface.removeEventListener("pointerleave", leave);
       document.removeEventListener("visibilitychange", sync);
       motion.removeEventListener("change", sync);
       theme.removeEventListener("change", recolor);
     };
-  }, []);
+  }, [fullPage]);
 
   return <canvas ref={ref} className={className} aria-hidden="true" />;
 }

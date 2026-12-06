@@ -181,6 +181,12 @@
   min-height: 86svh;
   display: flex;
   align-items: center;
+}
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background:
     radial-gradient(60% 50% at 18% 20%, var(--glow), transparent 70%),
     radial-gradient(
@@ -826,11 +832,6 @@
   margin-top: 100px;
   padding-top: 80px;
   padding-bottom: 80px;
-  background: radial-gradient(
-    50% 80% at 50% 100%,
-    var(--glow),
-    transparent 70%
-  );
   border-top: 1px solid var(--line);
 }
 .contact h2 {

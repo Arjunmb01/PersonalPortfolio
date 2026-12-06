@@ -40,7 +40,6 @@ function Hero() {
   return (
     <>
       <section className={styles.hero} id="home" aria-labelledby="hero-title">
-        <NetworkCanvas className={styles.canvas} />
         <div className={styles.wrap}>
           <p className={styles.availability}>
             <span aria-hidden="true" />
@@ -346,7 +345,11 @@ export default function AuroraPortfolio() {
   return (
     <div
       className={`${styles.page} ${headingFont.variable} ${bodyFont.variable}`}
+      data-aurora-page
     >
+      <div className={styles.ambient} aria-hidden="true">
+        <NetworkCanvas className={styles.canvas} fullPage />
+      </div>
       <a className={styles.skip} href="#main-content">
         Skip to content
       </a>
